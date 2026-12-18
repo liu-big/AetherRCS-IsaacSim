@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+<robot name="mir_100">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0076 0.0 0.16" rpy="0 0 0"/>
+      <mass value="59.80"/>
+      <inertia ixx="1.341513" ixy="0" ixz="0" iyy="2.870400" iyz="0" izz="3.637833"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.037646 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/mir_robot/mir_description/meshes/visual/mir_100_base.stl"/>
+      </geometry>
+      <material name="mir_body"><color rgba="0.88 0.91 0.95 1.0"/></material>
+    </visual>
+    <visual>
+      <origin xyz="0.037646 0 0.292" rpy="0 0 0"/>
+      <geometry><box size="0.78 0.50 0.025"/></geometry>
+      <material name="mir_led"><color rgba="0.02 0.71 0.83 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.037646 0 0.194" rpy="0 0 0"/>
+      <geometry><box size="0.82 0.54 0.264"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Left Actuated Drive Wheel -->
+  <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.001593" ixy="0" ixz="0" iyy="0.001593" iyz="0" izz="0.002930"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.0320"/></geometry>
+      <material name="tire_black_r"><color rgba="0.08 0.09 0.11 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.0320"/></geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0.0 0.222604 0.0625" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="120" velocity="25.0"/>
+    <dynamics damping="0.05" friction="0.01"/>
+  </joint>
+
+  <!-- Right Actuated Drive Wheel -->
+  <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.001593" ixy="0" ixz="0" iyy="0.001593" iyz="0" izz="0.002930"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.0320"/></geometry>
+      <material name="tire_black_r"><color rgba="0.08 0.09 0.11 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.0625" length="0.0320"/></geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0.0 -0.222604 0.0625" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="120" velocity="25.0"/>
+    <dynamics damping="0.05" friction="0.01"/>
+  </joint>
+
+  
+  <link name="fl_caster">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.000327" ixy="0" ixz="0" iyy="0.000327" iyz="0" izz="0.000490"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+      <material name="fl_caster_dark"><color rgba="0.18 0.20 0.24 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+    </collision>
+  </link>
+  <joint name="fl_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="fl_caster"/>
+    <origin xyz="0.3000 0.2000 0.035" rpy="0 0 0"/>
+  </joint>
+  <link name="fr_caster">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.000327" ixy="0" ixz="0" iyy="0.000327" iyz="0" izz="0.000490"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+      <material name="fr_caster_dark"><color rgba="0.18 0.20 0.24 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+    </collision>
+  </link>
+  <joint name="fr_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="fr_caster"/>
+    <origin xyz="0.3000 -0.2000 0.035" rpy="0 0 0"/>
+  </joint>
+  <link name="bl_caster">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.000327" ixy="0" ixz="0" iyy="0.000327" iyz="0" izz="0.000490"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+      <material name="bl_caster_dark"><color rgba="0.18 0.20 0.24 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+    </collision>
+  </link>
+  <joint name="bl_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="bl_caster"/>
+    <origin xyz="-0.3000 0.2000 0.035" rpy="0 0 0"/>
+  </joint>
+  <link name="br_caster">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.000327" ixy="0" ixz="0" iyy="0.000327" iyz="0" izz="0.000490"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+      <material name="br_caster_dark"><color rgba="0.18 0.20 0.24 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.035"/></geometry>
+    </collision>
+  </link>
+  <joint name="br_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="br_caster"/>
+    <origin xyz="-0.3000 -0.2000 0.035" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Motorized Top Lift Plate (Prismatic Joint 0..0.08m for real cargo lifting) -->
+  <link name="lift_plate_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="4.0"/>
+      <inertia ixx="0.059100" ixy="0" ixz="0" iyy="0.104833" iyz="0" izz="0.163333"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.58 0.44 0.028"/></geometry>
+      <material name="lift_steel"><color rgba="0.14 0.18 0.24 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.58 0.44 0.028"/></geometry>
+    </collision>
+  </link>
+  <joint name="lift_plate_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="lift_plate_link"/>
+    <origin xyz="0.0376 0 0.372" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.09" effort="1200" velocity="0.25"/>
+  </joint>
+
+  <!-- Front SICK S300 Safety LiDAR (Authentic STL Mesh) -->
+  <link name="front_laser_link">
+    <inertial><mass value="0.6"/><inertia ixx="0.001625" ixy="0" ixz="0" iyy="0.001625" iyz="0" izz="0.001000"/></inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../assets/mir_robot/mir_description/meshes/visual/sick_lms-100.stl" scale="0.7 0.7 0.7"/></geometry>
+      <material name="sick_yellow"><color rgba="0.96 0.72 0.08 1"/></material>
+    </visual>
+  </link>
+  <joint name="front_laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_laser_link"/>
+    <origin xyz="0.3920 0.2358 0.1914" rpy="0 0 0.7854"/>
+  </joint>
+
+  <!-- Rear Diagonal SICK S300 Safety LiDAR -->
+  <link name="rear_laser_link">
+    <inertial><mass value="0.6"/><inertia ixx="0.001625" ixy="0" ixz="0" iyy="0.001625" iyz="0" izz="0.001000"/></inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../assets/mir_robot/mir_description/meshes/visual/sick_lms-100.stl" scale="0.7 0.7 0.7"/></geometry>
+      <material name="sick_yellow_r"><color rgba="0.96 0.72 0.08 1"/></material>
+    </visual>
+  </link>
+  <joint name="rear_laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_laser_link"/>
+    <origin xyz="-0.3920 -0.2358 0.1914" rpy="0 0 -2.3562"/>
+  </joint>
+
+  <!-- Intel RealSense D435i RGB-D Camera Link -->
+  <link name="camera_link">
+    <inertial><mass value="0.12"/><inertia ixx="0.000090" ixy="0" ixz="0" iyy="0.000018" iyz="0" izz="0.000090"/></inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.028 0.095 0.028"/></geometry>
+      <material name="realsense_grey"><color rgba="0.12 0.14 0.18 1"/></material>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.430 0.0 0.402" rpy="0 0.10 0"/>
+  </joint>
+
+  <!-- 6-Axis IMU Link -->
+  <link name="imu_link">
+    <inertial><mass value="0.05"/><inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000013"/></inertial>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.25" rpy="0 0 0"/>
+  </joint>
+</robot>

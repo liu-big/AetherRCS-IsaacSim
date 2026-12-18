@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Runtime SQLite databases & logs
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+*.log
+
+# Local simulation caches & external asset clones
+isaac_sim/usd/
+physics_sim/assets/
+physics_sim/sample_*.jpg
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

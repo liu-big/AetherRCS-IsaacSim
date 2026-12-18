@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+<robot name="forklift_amr">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.12 0 0.24" rpy="0 0 0"/>
+      <mass value="135.0"/>
+      <inertia ixx="5.512500" ixy="0" ixz="0" iyy="11.097000" iyz="0" izz="12.640500"/>
+    </inertial>
+    <!-- Main Counterbalance Chassis -->
+    <visual>
+      <origin xyz="-0.10 0 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.82 0.54 0.34"/></geometry>
+      <material name="fork_amber"><color rgba="0.94 0.62 0.06 1"/></material>
+    </visual>
+    <!-- Rear Counterweight Bumper -->
+    <visual>
+      <origin xyz="-0.46 0 0.22" rpy="0 0 0"/>
+      <geometry><box size="0.16 0.56 0.30"/></geometry>
+      <material name="fork_dark"><color rgba="0.14 0.16 0.20 1"/></material>
+    </visual>
+    <!-- Vertical Mast Rails -->
+    <visual>
+      <origin xyz="0.32 0.19 0.58" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.05 0.92"/></geometry>
+      <material name="fork_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.32 -0.19 0.58" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.05 0.92"/></geometry>
+      <material name="fork_dark"/>
+    </visual>
+    <!-- Overhead Safety Mast Arch -->
+    <visual>
+      <origin xyz="-0.02 0 0.92" rpy="0 0 0"/>
+      <geometry><box size="0.68 0.46 0.04"/></geometry>
+      <material name="fork_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.08 0 0.26" rpy="0 0 0"/>
+      <geometry><box size="0.88 0.56 0.38"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Left Drive Wheel -->
+  <link name="left_wheel_link">
+    <inertial><origin xyz="0 0 0" rpy="1.570796 0 0"/><mass value="2.5"/><inertia ixx="0.006271" ixy="0" ixz="0" iyy="0.006271" iyz="0" izz="0.011281"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.095" length="0.055"/></geometry><material name="tire"><color rgba="0.09 0.10 0.12 1"/></material></visual>
+    <collision><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.095" length="0.055"/></geometry></collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/><child link="left_wheel_link"/>
+    <origin xyz="0.0 0.28 0.095" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit effort="180" velocity="20.0"/>
+  </joint>
+
+  <!-- Right Drive Wheel -->
+  <link name="right_wheel_link">
+    <inertial><origin xyz="0 0 0" rpy="1.570796 0 0"/><mass value="2.5"/><inertia ixx="0.006271" ixy="0" ixz="0" iyy="0.006271" iyz="0" izz="0.011281"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.095" length="0.055"/></geometry><material name="tire"/></visual>
+    <collision><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.095" length="0.055"/></geometry></collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/><child link="right_wheel_link"/>
+    <origin xyz="0.0 -0.28 0.095" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit effort="180" velocity="20.0"/>
+  </joint>
+
+  <!-- Front & Rear Low-Friction Support Casters -->
+  <link name="front_support">
+    <inertial><mass value="1.0"/><inertia ixx="0.000833" ixy="0" ixz="0" iyy="0.000833" iyz="0" izz="0.001250"/></inertial>
+    <collision><geometry><sphere radius="0.05"/></geometry></collision>
+  </link>
+  <joint name="front_support_joint" type="fixed">
+    <parent link="base_link"/><child link="front_support"/>
+    <origin xyz="0.30 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_support">
+    <inertial><mass value="1.0"/><inertia ixx="0.000833" ixy="0" ixz="0" iyy="0.000833" iyz="0" izz="0.001250"/></inertial>
+    <collision><geometry><sphere radius="0.05"/></geometry></collision>
+  </link>
+  <joint name="rear_support_joint" type="fixed">
+    <parent link="base_link"/><child link="rear_support"/>
+    <origin xyz="-0.40 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Motorized Prismatic Fork Carriage (0..0.45m) -->
+  <link name="lift_plate_link">
+    <inertial><origin xyz="0.16 0 0" rpy="0 0 0"/><mass value="12.0"/><inertia ixx="0.182800" ixy="0" ixz="0" iyy="0.308900" iyz="0" izz="0.478900"/></inertial>
+    <visual><origin xyz="0 0 0.08" rpy="0 0 0"/><geometry><box size="0.04 0.44 0.16"/></geometry><material name="steel"><color rgba="0.55 0.60 0.68 1"/></material></visual>
+    <!-- Twin Steel Forks -->
+    <visual><origin xyz="0.28 0.14 0.02" rpy="0 0 0"/><geometry><box size="0.52 0.07 0.03"/></geometry><material name="steel"/></visual>
+    <visual><origin xyz="0.28 -0.14 0.02" rpy="0 0 0"/><geometry><box size="0.52 0.07 0.03"/></geometry><material name="steel"/></visual>
+    <collision><origin xyz="0.28 0.14 0.02" rpy="0 0 0"/><geometry><box size="0.52 0.07 0.03"/></geometry></collision>
+    <collision><origin xyz="0.28 -0.14 0.02" rpy="0 0 0"/><geometry><box size="0.52 0.07 0.03"/></geometry></collision>
+  </link>
+  <joint name="lift_plate_joint" type="prismatic">
+    <parent link="base_link"/><child link="lift_plate_link"/>
+    <origin xyz="0.36 0 0.08" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.45" effort="2500" velocity="0.35"/>
+  </joint>
+
+  <!-- Top SICK Safety LiDAR (Authentic STL) -->
+  <link name="front_laser_link">
+    <inertial><mass value="0.6"/><inertia ixx="0.001220" ixy="0" ixz="0" iyy="0.001220" iyz="0" izz="0.001000"/></inertial>
+    <visual><geometry><mesh filename="../assets/mir_robot/mir_description/meshes/visual/sick_lms-100.stl" scale="0.75 0.75 0.75"/></geometry><material name="sick_y"><color rgba="0.96 0.72 0.08 1"/></material></visual>
+  </link>
+  <joint name="front_laser_joint" type="fixed">
+    <parent link="base_link"/><child link="front_laser_link"/>
+    <origin xyz="0.33 0.0 0.99" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Mast RGB-D Camera -->
+  <link name="camera_link">
+    <inertial><mass value="0.12"/><inertia ixx="0.000090" ixy="0" ixz="0" iyy="0.000018" iyz="0" izz="0.000090"/></inertial>
+    <visual><geometry><box size="0.03 0.095 0.03"/></geometry><material name="cam_dark"><color rgba="0.10 0.12 0.16 1"/></material></visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/><child link="camera_link"/>
+    <origin xyz="0.35 0.0 0.65" rpy="0 0.15 0"/>
+  </joint>
+
+  <link name="imu_link"><inertial><mass value="0.05"/><inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000013"/></inertial></link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/><child link="imu_link"/>
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+  </joint>
+</robot>

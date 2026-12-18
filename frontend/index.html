@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherRCS PRO — 智能 AGV/AMR 集群调度与数字孪生系统</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== TOP COMMAND BAR ==================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" stroke="#06b6d4" stroke-width="2" fill="rgba(6,182,212,0.14)"/>
+              <circle cx="14" cy="14" r="4" fill="#06b6d4"/>
+              <path d="M14 6V10M14 18V22M7 10L10.5 12M17.5 16L21 18M21 10L17.5 12M10.5 16L7 18" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">AetherRCS <span class="badge-pro">PRO</span></div>
+            <div class="brand-sub">AGV/AMR Fleet Digital Twin</div>
+          </div>
+        </div>
+
+        <div class="conn-pill" id="conn-status">
+          <span class="pulse-dot"></span>
+          <span id="conn-label">连接中...</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label">场景</label>
+          <select id="preset-select" class="select-ui"></select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label">规划引擎</label>
+          <select id="algo-select" class="select-ui">
+            <option value="whca_star">WHCA* 时空窗预约</option>
+            <option value="pibt">PIBT 优先级继承回溯</option>
+            <option value="traffic_lock">A* + 动态路权锁</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label">派单策略</label>
+          <select id="strategy-select" class="select-ui">
+            <option value="optimal_cost">多因子最优代价</option>
+            <option value="nearest_idle">最近空闲优先</option>
+            <option value="battery_balanced">电量与负载均衡</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="view-switch" id="view-switch">
+          <button class="view-btn active" data-view="2d">2D 战术</button>
+          <button class="view-btn" data-view="iso">2.5D 孪生</button>
+          <button class="view-btn view-btn-phy" data-view="physics">3D 激光点云</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="playback-group">
+          <button class="icon-btn" id="btn-play" title="暂停/继续仿真">
+            <svg id="icon-play-svg" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+              <rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/>
+            </svg>
+          </button>
+          <select id="speed-select" class="select-ui select-compact" title="仿真倍速">
+            <option value="0.5">0.5x</option>
+            <option value="1">1.0x</option>
+            <option value="1.5" selected>1.5x</option>
+            <option value="2.5">2.5x</option>
+            <option value="4">4.0x</option>
+            <option value="6">6.0x</option>
+          </select>
+          <button class="pill-toggle active" id="btn-auto-orders" title="自动模拟 WMS/MES 订单流">
+            <span class="dot-sm"></span> 自动订单
+          </button>
+          <button class="icon-btn" id="btn-reset" title="重置当前场景">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 10a6 6 0 1 0 1.6-4.1L3.5 8M3.5 4v4h4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="estop-btn" id="btn-estop" title="全局紧急停止 (E-STOP)">
+          <span class="estop-ring"></span>
+          <span>全局急停</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT DOCK: Fleet, Tasks, Map Editor -->
+      <aside class="dock dock-left" id="left-dock">
+        <div class="dock-tabs">
+          <button class="dock-tab active" data-panel="fleet">
+            <span>车队</span>
+            <span class="tab-count" id="count-fleet">0</span>
+          </button>
+          <button class="dock-tab" data-panel="tasks">
+            <span>任务</span>
+            <span class="tab-count" id="count-tasks">0</span>
+          </button>
+          <button class="dock-tab" data-panel="editor">
+            <span>地图编辑</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: FLEET -->
+        <div class="dock-body active" id="panel-fleet">
+          <div class="panel-toolbar">
+            <select id="add-agv-type" class="select-ui flex-1">
+              <option value="latent">潜伏顶升 AGV (1T)</option>
+              <option value="forklift">无人叉车 AMR (2T)</option>
+              <option value="heavy">重载背负 AGV (3T)</option>
+              <option value="sorting">高速分拣 AMR (0.3T)</option>
+            </select>
+            <button class="btn-primary btn-sm" id="btn-add-agv">+ 增派</button>
+          </div>
+          <div class="filter-chips" id="fleet-filter">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="active">作业中</button>
+            <button class="chip" data-filter="idle">空闲</button>
+            <button class="chip" data-filter="charging">充电</button>
+            <button class="chip" data-filter="fault">异常</button>
+          </div>
+          <div class="scroll-list" id="fleet-list"></div>
+        </div>
+
+        <!-- TAB 2: TASKS -->
+        <div class="dock-body" id="panel-tasks">
+          <div class="task-creator">
+            <div class="section-mini-title">快速下发 WMS / MES 搬运任务</div>
+            <div class="form-row-2">
+              <select id="task-pickup" class="select-ui"></select>
+              <select id="task-dropoff" class="select-ui"></select>
+            </div>
+            <div class="form-row-2">
+              <select id="task-priority" class="select-ui">
+                <option value="2">普通优先级</option>
+                <option value="3">高优先级 (HIGH)</option>
+                <option value="4">加急 (URGENT)</option>
+                <option value="1">低优先级 (LOW)</option>
+              </select>
+              <select id="task-vehicle" class="select-ui">
+                <option value="">不限车型</option>
+                <option value="latent">潜伏顶升 AGV</option>
+                <option value="forklift">无人叉车 AMR</option>
+                <option value="heavy">重载背负 AGV</option>
+                <option value="sorting">高速分拣 AMR</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary flex-1" id="btn-create-task">下发搬运单</button>
+              <button class="btn-secondary" id="btn-random-task">随机 +1</button>
+              <button class="btn-accent" id="btn-batch-task">压测 +8</button>
+            </div>
+          </div>
+          <div class="section-mini-title" style="margin-top:10px;display:flex;justify-content:space-between;">
+            <span>实时任务队列</span>
+            <span class="muted-text" id="task-summary-text">待派 0 · 进行 0</span>
+          </div>
+          <div class="scroll-list" id="task-list"></div>
+        </div>
+
+        <!-- TAB 3: MAP STUDIO -->
+        <div class="dock-body" id="panel-editor">
+          <div class="editor-banner">
+            <label class="switch-row">
+              <span>启用画笔编辑模式</span>
+              <input type="checkbox" id="editor-enable-toggle" />
+              <span class="toggle-track"></span>
+            </label>
+            <p class="hint-text">开启后，在地图画布上点击或拖拽即可实时修改拓扑、通道规则与外设。</p>
+          </div>
+
+          <div class="section-mini-title">基础地形与功能区</div>
+          <div class="brush-grid" id="brush-palette">
+            <button class="brush-btn active" data-type="empty" data-dir="none"><span class="swatch sw-empty"></span>通行地面</button>
+            <button class="brush-btn" data-type="wall" data-dir="none"><span class="swatch sw-wall"></span>结构墙体</button>
+            <button class="brush-btn" data-type="rack" data-dir="none"><span class="swatch sw-rack"></span>立体货架</button>
+            <button class="brush-btn" data-type="inbound" data-dir="none"><span class="swatch sw-in"></span>入库月台</button>
+            <button class="brush-btn" data-type="outbound" data-dir="none"><span class="swatch sw-out"></span>出库月台</button>
+            <button class="brush-btn" data-type="workstation" data-dir="none"><span class="swatch sw-ws"></span>拣选工位</button>
+            <button class="brush-btn" data-type="charger" data-dir="none"><span class="swatch sw-chg"></span>快充桩</button>
+            <button class="brush-btn" data-type="parking" data-dir="none"><span class="swatch sw-park"></span>待命位</button>
+            <button class="brush-btn" data-type="door" data-dir="none"><span class="swatch sw-door"></span>PLC自动门</button>
+            <button class="brush-btn" data-type="slow_zone" data-dir="none"><span class="swatch sw-slow"></span>限速区</button>
+            <button class="brush-btn" data-type="no_go" data-dir="none"><span class="swatch sw-nogo"></span>禁行区</button>
+            <button class="brush-btn" data-type="temp_obstacle" data-dir="none"><span class="swatch sw-obs"></span>动态障碍</button>
+          </div>
+
+          <div class="section-mini-title" style="margin-top:12px;">单向交通规则画笔</div>
+          <div class="brush-grid brush-grid-4" id="dir-palette">
+            <button class="brush-btn" data-type="empty" data-dir="N">↑ 北行</button>
+            <button class="brush-btn" data-type="empty" data-dir="S">↓ 南行</button>
+            <button class="brush-btn" data-type="empty" data-dir="W">← 西行</button>
+            <button class="brush-btn" data-type="empty" data-dir="E">→ 东行</button>
+          </div>
+
+          <div class="section-mini-title" style="margin-top:14px;">持久化与导入导出</div>
+          <div class="editor-io">
+            <input type="text" id="save-map-name" class="input-ui" placeholder="输入自定义地图名称..." />
+            <div class="form-actions">
+              <button class="btn-primary flex-1" id="btn-save-map">保存至数据库</button>
+              <button class="btn-secondary" id="btn-export-map">导出JSON</button>
+            </div>
+            <label class="btn-secondary full-width" style="text-align:center;cursor:pointer;display:block;margin-top:6px;">
+              导入地图 JSON
+              <input type="file" id="input-import-map" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER VIEWPORT: Interactive Canvas + Floating KPIs + Overlay Toolbar -->
+      <section class="viewport" id="viewport">
+        <canvas id="twin-canvas"></canvas>
+
+        <!-- Floating Top KPI Ribbon -->
+        <div class="kpi-ribbon">
+          <div class="kpi-card">
+            <div class="kpi-label">在线 / 作业</div>
+            <div class="kpi-val"><span id="kpi-active" class="text-cyan">0</span><span class="kpi-slash">/</span><span id="kpi-total">0</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">吞吐效率</div>
+            <div class="kpi-val"><span id="kpi-throughput" class="text-emerald">0</span><span class="kpi-unit">单/时</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">车队稼动率</div>
+            <div class="kpi-val"><span id="kpi-util">0</span><span class="kpi-unit">%</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">累计完成</div>
+            <div class="kpi-val"><span id="kpi-done">0</span><span class="kpi-unit">单</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">冲突 / 死锁解除</div>
+            <div class="kpi-val"><span id="kpi-conflicts" class="text-amber">0</span><span class="kpi-slash">/</span><span id="kpi-deadlocks" class="text-violet">0</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">调度耗时</div>
+            <div class="kpi-val"><span id="kpi-planms">0.0</span><span class="kpi-unit">ms</span></div>
+          </div>
+        </div>
+
+        <!-- E-STOP Banner -->
+        <div class="estop-banner hidden" id="estop-banner">
+          ⚠ 全局急停已激活 (GLOBAL E-STOP) — 所有 AGV 抱闸锁死，点击右上角解除急停
+        </div>
+
+        <!-- Mode Indicator Banner -->
+        <div class="mode-banner hidden" id="mode-banner"></div>
+
+        <!-- Hover Tooltip -->
+        <div class="canvas-tooltip hidden" id="canvas-tooltip"></div>
+
+        <!-- Floating Bottom Layer Toolbar -->
+        <div class="canvas-toolbar">
+          <button class="layer-btn active" data-layer="paths" title="显示规划轨迹">规划路径</button>
+          <button class="layer-btn active" data-layer="locks" title="显示动态路权锁定网格">路权锁</button>
+          <button class="layer-btn active" data-layer="lidar" title="显示激光雷达安全扇区">激光扇区</button>
+          <button class="layer-btn" data-layer="heatmap" title="显示拥堵热力图">热力图</button>
+          <button class="layer-btn active" data-layer="zones" title="显示区域边界与标签">区域标签</button>
+          <div class="toolbar-sep"></div>
+          <button class="layer-btn" id="btn-quick-obstacle" title="点击通道快速放置/移除临时障碍物">🚧 放障碍物</button>
+          <button class="layer-btn" id="btn-fit-view" title="重置居中视角">⌖ 居中</button>
+        </div>
+
+        <!-- ==================== 3D RTX LIDAR POINT-CLOUD, SLAM & CLUSTERING MONITOR ==================== -->
+        <div class="physics-studio hidden" id="physics-studio">
+          <div class="phy-topbar">
+            <div class="phy-title-group">
+              <span class="pulse-dot" style="color:#10b981;"></span>
+              <span id="phy-status-badge" class="phy-status-text">等待 NVIDIA Isaac Sim 5.1.0 连接...</span>
+            </div>
+            <div class="phy-actions">
+              <button class="btn-primary btn-sm" id="phy-mode-global">🌐 全局融合点云</button>
+              <button class="btn-secondary btn-sm" id="phy-mode-single">🎯 单机视角</button>
+              <button class="btn-secondary btn-sm active" id="phy-toggle-slam">SLAM 栅格 ✓</button>
+              <button class="btn-secondary btn-sm active" id="phy-toggle-clusters">3D 聚类框 ✓</button>
+              <button class="btn-secondary btn-sm" id="phy-pc-persp">3D 透视</button>
+              <button class="btn-secondary btn-sm" id="phy-pc-top">俯视</button>
+              <button class="btn-secondary btn-sm" id="phy-isaac-follow">Isaac 跟车</button>
+              <button class="btn-secondary btn-sm" id="phy-isaac-overview">Isaac 总览</button>
+              <button class="btn-accent btn-sm" id="phy-drop-crate">📦 投放 85kg 实体箱</button>
+              <button class="btn-secondary btn-sm" id="phy-toggle-run">⏸ 暂停</button>
+            </div>
+          </div>
+
+          <div class="phy-robot-bar" id="phy-robot-pills"></div>
+
+          <div class="phy-grid-pc">
+            <div class="phy-card phy-pc-card">
+              <div class="phy-card-head">
+                <span id="phy-pc-title">全局 8 机融合 32线 3D 体素点云 + 实时 SLAM 占据栅格 + 3D 欧氏聚类框 (56m×36m)</span>
+                <span id="phy-lidar-zone" class="phy-zone-badge clear">CLEAR</span>
+              </div>
+              <div class="phy-pc-wrap">
+                <canvas id="phy-pc-canvas"></canvas>
+                <div class="phy-pc-legend">
+                  <span>高度Z:</span>
+                  <i style="background:#3b82f6"></i>地面
+                  <i style="background:#06b6d4"></i>0.8m
+                  <i style="background:#10b981"></i>1.6m
+                  <i style="background:#f59e0b"></i>2.4m
+                  <i style="background:#f43f5e"></i>3.2m
+                  <span style="margin-left:6px;">| 聚类:</span>
+                  <i style="background:#8b5cf6"></i>货架
+                  <i style="background:#10b981"></i>AGV
+                  <i style="background:#f97316"></i>障碍箱
+                </div>
+              </div>
+            </div>
+
+            <div class="phy-card phy-sensor-card">
+              <div class="phy-card-head">
+                <span>Isaac Sim 4WD 真机 & 感知遥测</span>
+                <span class="badge-algo" id="phy-slam-badge">SLAM 0% · 0 聚类</span>
+              </div>
+              <div class="phy-sensor-grid" id="phy-sensor-grid"></div>
+              <div class="phy-events" id="phy-events"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT DOCK: Inspector, Analytics, Events -->
+      <aside class="dock dock-right" id="right-dock">
+        <div class="dock-tabs">
+          <button class="dock-tab active" data-rpanel="inspector">详情监控</button>
+          <button class="dock-tab" data-rpanel="analytics">运行分析</button>
+          <button class="dock-tab" data-rpanel="events">日志告警</button>
+        </div>
+
+        <!-- RIGHT TAB 1: INSPECTOR -->
+        <div class="dock-body active" id="rpanel-inspector">
+          <div id="inspector-content" class="inspector-scroll"></div>
+        </div>
+
+        <!-- RIGHT TAB 2: ANALYTICS -->
+        <div class="dock-body" id="rpanel-analytics">
+          <div class="analytics-scroll">
+            <div class="chart-card">
+              <div class="chart-header">
+                <span>实时吞吐量 & 稼动率趋势</span>
+                <span class="chart-legend"><i class="lg-cyan"></i>吞吐 <i class="lg-emerald"></i>稼动%</span>
+              </div>
+              <canvas id="chart-throughput" height="135"></canvas>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <span>车队实时状态分布</span>
+                <span class="muted-text" id="chart-avg-bat">均电 --%</span>
+              </div>
+              <div class="donut-wrap">
+                <canvas id="chart-donut" width="128" height="128"></canvas>
+                <div class="donut-legend" id="donut-legend"></div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <span>调度算法核心效能指标</span>
+                <span class="badge-algo" id="analytics-algo-badge">WHCA*</span>
+              </div>
+              <div class="metric-grid">
+                <div class="metric-box">
+                  <div class="metric-k">平均任务周期</div>
+                  <div class="metric-v" id="m-cycle">-- s</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-k">单车平均等待</div>
+                  <div class="metric-v" id="m-wait">-- s</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-k">累计行驶里程</div>
+                  <div class="metric-v" id="m-dist">-- m</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-k">算法求解延迟</div>
+                  <div class="metric-v" id="m-plan">-- ms</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <span>外围自动化设备状态 (PLC)</span>
+              </div>
+              <div id="peripherals-summary" class="periph-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT TAB 3: EVENTS & ALARMS -->
+        <div class="dock-body" id="rpanel-events">
+          <div class="filter-chips" id="event-filter">
+            <button class="chip active" data-efilter="ALL">全部</button>
+            <button class="chip" data-efilter="DISPATCH">派单</button>
+            <button class="chip" data-efilter="DEADLOCK">死锁/避障</button>
+            <button class="chip" data-efilter="CHARGE">充电</button>
+            <button class="chip" data-efilter="FAULT">故障</button>
+          </div>
+          <div class="scroll-list event-list" id="event-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
