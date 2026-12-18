@@ -6,6 +6,7 @@
 
 | # | Module | MP4 (HD) | GIF Preview | Highlights |
 | :-: | :--- | :---: | :---: | :--- |
+| 00 | **全系统实机运行完整演示 (89s)** | [00_live_full_walkthrough.mp4](./00_live_full_walkthrough.mp4) | [GIF](./00_live_full_walkthrough.gif) | 1080p 完整实机桌面录屏（原速 89 秒 + 5 倍速精华 GIF 预览），完整展现大屏与 Isaac Sim 联动 |
 | 01 | **2D 战术全局调度 & VDA 5050** | [01_2d_tactical_dispatch.mp4](./01_2d_tactical_dispatch.mp4) | [GIF](./01_2d_tactical_dispatch.gif) | 28×18 全尺寸立库、Isaac 1:1 实时同步（30Hz）、WHCA\* 时空窗路权锁、单车详控与任务队列 |
 | 02 | **2.5D 等轴测孪生 & 运行分析** | [02_25d_digital_twin_analytics.mp4](./02_25d_digital_twin_analytics.mp4) | [GIF](./02_25d_digital_twin_analytics.gif) | 2.5D 立体仓储、实时热力图、吞吐量与稼动率趋势图、PLC 自动门联动与事件告警流 |
 | 03 | **3D 激光点云 + SLAM + 聚类避障** | [03_3d_lidar_slam_avoidance.mp4](./03_3d_lidar_slam_avoidance.mp4) | [GIF](./03_3d_lidar_slam_avoidance.gif) | 8 机 32 线融合体素点云（4,400+ pt）、93%+ 在线 SLAM 栅格、3D 欧氏聚类框、实时投放 85kg 障碍箱与全队 WHCA\* 绕行 |

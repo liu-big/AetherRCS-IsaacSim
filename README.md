@@ -95,7 +95,14 @@ mindmap
 
 ## 全模块实时录屏演示
 
-> 以下所有 GIF 均直接截取自系统实机运行画面；点击标题右侧链接可查看原始无损高清 H.264 `.mp4`（`1440×900` / `1280×720`）。完整索引参见 [docs/demos/README.md](docs/demos/README.md)。
+> 以下所有 GIF 均直接截取自系统实机运行画面；点击标题右侧链接可查看原始无损高清 H.264 `.mp4`（`1920×1080` / `1440×900` / `1280×720`）。完整索引参见 [docs/demos/README.md](docs/demos/README.md)。
+
+### 0. 全系统实机运行完整演示（[1080p 完整版 89s MP4](docs/demos/00_live_full_walkthrough.mp4)）
+> 实机桌面完整操作录屏（5 倍速全流程精华预览，点击上方链接播放 89 秒原速 1080p 高清完整版）：涵盖多视角无缝切换、实时调度大屏与 Isaac Sim 5.1.0 RTX 桌面端同步联调全过程。
+
+[![Full Live Walkthrough](docs/demos/00_live_full_walkthrough.gif)](docs/demos/00_live_full_walkthrough.mp4)
+
+---
 
 ### 1. NVIDIA Isaac Sim 5.1.0 原生 RTX 光追 3D 物理仿真（[高清 MP4](docs/demos/04_isaac_sim_rtx_3d_physics.mp4)）
 > 56m×36m 全尺寸立库全景环绕 + 6 轮潜伏顶升 AGV 举升实体欧标托盘高速穿行跟车特写，全程无桌面遮挡 GPU 直出渲染。
